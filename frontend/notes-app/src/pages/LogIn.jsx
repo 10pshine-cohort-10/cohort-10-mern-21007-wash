@@ -1,8 +1,11 @@
 import React from 'react'
+import NavBar from '../components/NavBar'
 
 const LogIn = () => {
   return (
-    <div>LogIn</div>
+    <>
+    <NavBar/>
+    </>
   )
 }
 
