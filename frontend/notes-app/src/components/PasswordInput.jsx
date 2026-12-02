@@ -15,11 +15,17 @@ const PasswordInput = ({ value, onChange, placeholder }) => {
         type={isShowPassword ? "text" : "password"}
         className="w-full text-sm bg-transparent py-3 mr-3 rounded outline-none"
       />
-      <FaRegEye
+      {isShowPassword ? (<FaRegEye
        size={22}
        className="text-primary cursor-pointer"
        onClick={() => togglePassword()}
-       />
+       />) : (
+        <FaRegEyeSlash
+         size={22}
+         className="text-slate-400 cursor-pointer"
+         onClick={() => togglePassword()}
+         />
+       )}
     </div>
   );
 };
