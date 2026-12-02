@@ -1,6 +1,7 @@
 import React from "react";
 import NavBar from "../components/NavBar";
 import { Link } from "react-router-dom";
+import PasswordInput from "../components/PasswordInput";
 
 const LogIn = () => {
   return (
@@ -11,6 +12,8 @@ const LogIn = () => {
           <form onSubmit={() => {}}>
             <h4 className="text-2xl mb-7">Login</h4>
             <input type="text" placeholder="Email" className="input-box" />
+
+            <PasswordInput/>
             <button type="submit" className="btn-primary">
               Login
             </button>
