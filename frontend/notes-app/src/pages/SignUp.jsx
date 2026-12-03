@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import NavBar from "../components/NavBar";
 import { Link } from "react-router-dom";
 import PasswordInput from "../components/PasswordInput";
+import { validateEmail } from "../utils/helper";
 
 const SignUp = () => {
   const [name, setName] = useState("");
@@ -10,6 +11,23 @@ const SignUp = () => {
   const [error, setError] = useState(null);
   const handleSignUp = (e) => {
     e.preventDefault();
+
+    if(!name) {
+      setError("Please enter your name");
+      return;
+    }
+
+    if(!validateEmail(email)) {
+      setError("Please enter a valid email");
+      return;
+    }
+
+    if(!password) {
+      setError("Please Enter Password");
+      return;
+    }
+
+    setError("");
   };
   return (
     <>
