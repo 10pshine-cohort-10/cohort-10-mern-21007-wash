@@ -1,4 +1,5 @@
 import React from "react";
+import TagInput from "../../components/TagInput";
 
 const AddEditNotes = () => {
   return (
@@ -24,6 +25,7 @@ const AddEditNotes = () => {
         <label htmlFor="" className="input-lable">
           Tags
         </label>
+        <TagInput />
       </div>
 
       <button className="btn-primary font-medium mt-5 p-3" onClick={() => {}}>
