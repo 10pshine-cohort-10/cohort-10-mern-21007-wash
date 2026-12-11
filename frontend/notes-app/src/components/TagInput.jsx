@@ -18,8 +18,29 @@ const TagInput = ({ tags, setTags }) => {
       addNewTag();
     }
   };
+
+  const handleRemoveTag = (tagToRemove) => {
+    setTags(tags.filter((tag) => tag !== tagToRemove));
+  };
   return (
     <div>
+      {tags?.length && (
+        <div className="flex items-center gap-2  flex-wrap mt-2 ">
+          {tags.map((tag, index) => (
+            <span key={index} className="">
+              #{tag}
+              <button
+                onClick={() => {
+                  handleRemoveTag(tag);
+                }}
+              >
+                <MdClose />
+              </button>
+            </span>
+          ))}
+        </div>
+      )}
+
       <div className="flex items-center gap-4 mt-3">
         <input
           type="text"
