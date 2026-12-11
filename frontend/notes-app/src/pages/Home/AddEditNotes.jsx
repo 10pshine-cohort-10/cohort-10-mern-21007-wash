@@ -2,10 +2,25 @@ import React, { useState } from "react";
 import TagInput from "../../components/TagInput";
 import { MdClose } from "react-icons/md";
 
-const AddEditNotes = ({ onClose }) => {
+const AddEditNotes = ({ noteData, type, onClose }) => {
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
   const [tags, setTags] = useState([]);
+  const [error, setError] = useState(null);
+
+  const handleAddNote = () => {
+    if (!title) {
+      setError("Please enter the Title");
+      return;
+    }
+
+    if (!content) {
+      setError("Please enter the Content");
+      return;
+    }
+
+    setError("");
+  };
   return (
     <div className="relative">
       <button
@@ -41,8 +56,12 @@ const AddEditNotes = ({ onClose }) => {
         </label>
         <TagInput tags={tags} setTags={setTags} />
       </div>
+      {error && <p className="text-red-500 text-xs pt-4">{error}</p>}
 
-      <button className="btn-primary font-medium mt-5 p-3" onClick={() => {}}>
+      <button
+        className="btn-primary font-medium mt-5 p-3"
+        onClick={handleAddNote}
+      >
         Add
       </button>
     </div>
