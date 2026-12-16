@@ -1,8 +1,11 @@
 const express = require("express");
+const User = require("./models/user.model");
 const cors = require("cors");
 const mongoose = require("mongoose");
 const app = express();
 const connectDB = require("./config/configDB");
+const jwt = require("jsonwebtoken");
+const { authenticationToken } = require("./utilities");
 
 require("dotenv").config();
 connectDB();
@@ -16,6 +19,86 @@ app.use(
 
 app.get("/", (req, res) => {
   res.json({ message: "Server is running" });
+});
+
+// Create account api
+app.post("/create-account", async (req, res) => {
+  const { fullName, email, password } = req.body;
+  if (!fullName) {
+    return res
+      .status(400)
+      .json({ error: true, message: "full name is required" });
+  }
+
+  if (!email) {
+    return res.status(400).json({ error: true, message: "Email is Required" });
+  }
+
+  if (!password) {
+    return res
+      .status(400)
+      .json({ error: true, message: "Password is Required" });
+  }
+
+  const isUser = await User.findOne({ email });
+  if (isUser) {
+    return res
+      .status(400)
+      .json({ error: true, message: "User already exists" });
+  }
+
+  const user = new User({
+    fullName,
+    email,
+    password,
+  });
+
+  await user.save();
+  const accessToken = jwt.sign({ user }, process.env.ACCESS_TOKEN_SECRET, {
+    expiresIn: "36000m",
+  });
+
+  return res.json({
+    error: false,
+    user,
+    message: "Account created successfully",
+    accessToken,
+  });
+});
+
+// Login api
+app.post("/login", async (req, res) => {
+  const { email, password } = req.body;
+  if (!email) {
+    return res.status(400).json({ error: true, message: "Email is Required" });
+  }
+  if (!password) {
+    return res
+      .status(400)
+      .json({ error: true, message: "Password is Required" });
+  }
+
+  const userInfo = await User.findOne({ email });
+  if (!userInfo) {
+    return res.status(400).json({ error: true, message: "User not found" });
+  }
+
+  if (userInfo.email == email && userInfo.password == password) {
+    const user = { userInfo };
+    const accessToken = jwt.sign(user, process.env.ACCESS_TOKEN_SECRET, {
+      expiresIn: "36000m",
+    });
+    return res.json({
+      error: false,
+      email,
+      message: "Login successful",
+      accessToken,
+    });
+  } else {
+    return res
+      .status(400)
+      .json({ error: true, message: "Invalid credentials" });
+  }
 });
 
 app.listen(8000);
