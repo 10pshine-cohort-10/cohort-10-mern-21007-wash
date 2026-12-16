@@ -104,7 +104,7 @@ app.post("/login", async (req, res) => {
 
 // add-note api
 
-app.post("/add-note", authenticateToken, async (req, res) => {
+app.put("/add-note", authenticateToken, async (req, res) => {
   const { title, content, tags } = req.body;
   const { user } = req.user;
   if (!title) {
