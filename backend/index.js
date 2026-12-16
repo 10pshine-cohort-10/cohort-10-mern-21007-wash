@@ -104,7 +104,7 @@ app.post("/login", async (req, res) => {
 
 // add-note api
 
-app.put("/add-note", authenticateToken, async (req, res) => {
+app.post("/add-note", authenticateToken, async (req, res) => {
   const { title, content, tags } = req.body;
   const { user } = req.user;
   if (!title) {
@@ -134,7 +134,7 @@ app.put("/add-note", authenticateToken, async (req, res) => {
   }
 });
 
-app.post("/edit-note", authenticateToken, async (req, res) => {
+app.put("/edit-note", authenticateToken, async (req, res) => {
   const noteId = req.body.noteId;
   const { title, content, tags, isPinned } = req.body;
   const { user } = req.user;
@@ -202,6 +202,36 @@ app.delete("/delete-note/:noteId", authenticateToken, async (req, res) => {
       .json({ error: true, message: "Internal server error" });
   }
 });
+
+// upate isPinned
+app.put(
+  "/update-note-isPinned/:noteId",
+  authenticateToken,
+  async (req, res) => {
+    const noteId = req.body.noteId;
+    const { isPinned } = req.body;
+    const { user } = req.user;
+
+    try {
+      const note = await Note.findOne({ _id: noteId, userId: user._id });
+      if (!note) {
+        return res.status(404).json({ error: true, message: "Note not found" });
+      }
+      note.isPinned = isPinned;
+
+      await note.save();
+      return res.json({
+        error: false,
+        note,
+        message: "Note updated successfully",
+      });
+    } catch (error) {
+      return res
+        .status(500)
+        .json({ error: true, message: "Internal server error" });
+    }
+  },
+);
 app.listen(8000);
 
 module.exports = app;
