@@ -3,6 +3,8 @@ const cors = require("cors");
 const mongoose = require("mongoose");
 const app = express();
 const connectDB = require("./config/configDB");
+const jwt = require("jsonwebtoken");
+const { authenticationToken } = require("./utilities");
 
 require("dotenv").config();
 connectDB();
@@ -18,6 +20,25 @@ app.get("/", (req, res) => {
   res.json({ message: "Server is running" });
 });
 
+// Create account api
+app.post("/create-account", async (req, res) => {
+  const { fullName, email, password } = req.body;
+  if (!fullName) {
+    return res
+      .status(400)
+      .json({ error: true, message: "full name is required" });
+  }
+
+  if (!email) {
+    return res.status(400).json({ error: true, message: "Email is Required" });
+  }
+
+  if (!password) {
+    return res
+      .status(400)
+      .json({ error: true, message: "Password is Required" });
+  }
+});
 app.listen(8000);
 
 module.exports = app;
