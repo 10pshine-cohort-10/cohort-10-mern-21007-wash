@@ -65,6 +65,19 @@ app.post("/create-account", async (req, res) => {
     accessToken,
   });
 });
+
+// Login api
+app.post("/login", async (req, res) => {
+  const { email, password } = req.body;
+  if (!email) {
+    return res.status(400).json({ error: true, message: "Email is Required" });
+  }
+  if (!password) {
+    return res
+      .status(400)
+      .json({ error: true, message: "Password is Required" });
+  }
+});
 app.listen(8000);
 
 module.exports = app;
