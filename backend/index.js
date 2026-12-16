@@ -77,7 +77,30 @@ app.post("/login", async (req, res) => {
       .status(400)
       .json({ error: true, message: "Password is Required" });
   }
+
+  const userInfo = await User.findOne({ email });
+  if (!userInfo) {
+    return res.status(400).json({ error: true, message: "User not found" });
+  }
+
+  if (userInfo.email == email && userInfo.password == password) {
+    const user = { userInfo };
+    const accessToken = jwt.sign(user, process.env.ACCESS_TOKEN_SECRET, {
+      expiresIn: "36000m",
+    });
+    return res.json({
+      error: false,
+      email,
+      message: "Login successful",
+      accessToken,
+    });
+  } else {
+    return res
+      .status(400)
+      .json({ error: true, message: "Invalid credentials" });
+  }
 });
+
 app.listen(8000);
 
 module.exports = app;
