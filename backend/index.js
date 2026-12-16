@@ -6,7 +6,7 @@ const mongoose = require("mongoose");
 const app = express();
 const connectDB = require("./config/configDB");
 const jwt = require("jsonwebtoken");
-const { authenticationToken } = require("./utilities");
+const { authenticateToken } = require("./utilities");
 
 require("dotenv").config();
 connectDB();
@@ -104,7 +104,7 @@ app.post("/login", async (req, res) => {
 
 // add-note api
 
-app.post("/add-note", authenticationToken, async (req, res) => {
+app.post("/add-note", authenticateToken, async (req, res) => {
   const { title, content, tags } = req.body;
   const { user } = req.user;
   if (!title) {
@@ -127,6 +127,39 @@ app.post("/add-note", authenticationToken, async (req, res) => {
 
     await note.save();
     return res.json({ error: false, note, message: "Note added successfully" });
+  } catch (error) {
+    return res
+      .status(500)
+      .json({ error: true, message: "Internal server error" });
+  }
+});
+
+app.post("/edit-note", authenticateToken, async (req, res) => {
+  const noteId = req.body.noteId;
+  const { title, content, tags, isPinned } = req.body;
+  const { user } = req.user;
+  if (!title && !content && !tags) {
+    return res
+      .status(400)
+      .json({ error: true, message: "No changes Provided" });
+  }
+  try {
+    const note = await Note.findOne({ _id: noteId, userId: user._id });
+    if (!note) {
+      return res.status(404).json({ error: true, message: "Note not found" });
+    }
+
+    if (title) note.title = title;
+    if (content) note.content = content;
+    if (tags) note.tags = tags;
+    if (isPinned !== undefined) note.isPinned = isPinned;
+
+    await note.save();
+    return res.json({
+      error: false,
+      note,
+      message: "Note updated successfully",
+    });
   } catch (error) {
     return res
       .status(500)
