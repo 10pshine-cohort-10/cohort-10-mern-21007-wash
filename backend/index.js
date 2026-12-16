@@ -2,7 +2,6 @@ const express = require("express");
 const User = require("./models/user.model");
 const Note = require("./models/note.model");
 const cors = require("cors");
-const mongoose = require("mongoose");
 const app = express();
 const connectDB = require("./config/configDB");
 const jwt = require("jsonwebtoken");
