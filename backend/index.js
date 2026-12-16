@@ -1,4 +1,5 @@
 const express = require("express");
+const User = require("./models/user.model");
 const cors = require("cors");
 const mongoose = require("mongoose");
 const app = express();
@@ -38,6 +39,21 @@ app.post("/create-account", async (req, res) => {
       .status(400)
       .json({ error: true, message: "Password is Required" });
   }
+
+  const isUser = await User.findOne({ email });
+  if (isUser) {
+    return res
+      .status(400)
+      .json({ error: true, message: "User already exists" });
+  }
+
+  const user = new User({
+    fullName,
+    email,
+    password,
+  });
+
+  await user.save();
 });
 app.listen(8000);
 
