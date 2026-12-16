@@ -101,6 +101,10 @@ app.post("/login", async (req, res) => {
   }
 });
 
+// add-note api
+
+get.post("/add-note", authenticationToken, async (req, res) => {});
+
 app.listen(8000);
 
 module.exports = app;
