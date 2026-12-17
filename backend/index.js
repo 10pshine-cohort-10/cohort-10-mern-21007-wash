@@ -231,6 +231,28 @@ app.put(
     }
   },
 );
+
+// get-user api
+
+app.get("/get-user", async (req, res) => {
+  const { user } = req.user;
+  const isUser = await User.findOne({ _id: user._id });
+  if (!isUser) {
+    return res.status(400).json({ error: true, message: "User not found" });
+  }
+
+  return res.json({
+    error: false,
+    user: {
+      fullName: isUser.fullName,
+      email: isUser.email,
+      _id: isUser._id,
+      createdOn: isUser.createdOn,
+    },
+    message: "User fetched",
+  });
+});
+
 app.listen(8000);
 
 module.exports = app;
