@@ -3,10 +3,11 @@ import ProfileInfo from "./cards/ProfileInfo";
 import { useNavigate } from "react-router-dom";
 import SearchBar from "./SearchBar";
 
-const NavBar = () => {
+const NavBar = ({ userInfo }) => {
   const [searchQuery, setSearchQuery] = useState("");
   const navigate = useNavigate();
   const logOut = () => {
+    localStorage.clear();
     navigate("/login");
   };
 
@@ -26,7 +27,7 @@ const NavBar = () => {
         handleSearch={handleSearch}
         onClearSearch={onClearSearch}
       />
-      <ProfileInfo logOut={logOut} />
+      {userInfo && <ProfileInfo logOut={logOut} userInfo={userInfo} />}
     </div>
   );
 };
