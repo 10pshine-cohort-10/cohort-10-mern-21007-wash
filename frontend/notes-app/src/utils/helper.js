@@ -16,5 +16,5 @@ export const getInitials = (name) => {
 
 export const stripHtml = (html) => {
   if (!html) return "";
-  return html.replace(/<[^>]+>/g, "");
+  return html.replace(/<[^>]+>/g, "").replace(/&nbsp;|&#160;|&#xA0;/gi, " ");
 };
