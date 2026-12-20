@@ -1,8 +1,9 @@
 import React, { useState } from "react";
 import NavBar from "../components/NavBar";
-import { Link } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import PasswordInput from "../components/PasswordInput";
 import { validateEmail } from "../utils/helper";
+import axiosInstance from "../utils/axiosInstance";
 
 const SignUp = () => {
   const [name, setName] = useState("");
@@ -12,17 +13,17 @@ const SignUp = () => {
   const handleSignUp = (e) => {
     e.preventDefault();
 
-    if(!name) {
+    if (!name) {
       setError("Please enter your name");
       return;
     }
 
-    if(!validateEmail(email)) {
+    if (!validateEmail(email)) {
       setError("Please enter a valid email");
       return;
     }
 
-    if(!password) {
+    if (!password) {
       setError("Please Enter Password");
       return;
     }
