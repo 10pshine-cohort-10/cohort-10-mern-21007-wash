@@ -1,11 +1,11 @@
 const express = require("express");
 const User = require("./models/user.model");
+const Note = require("./models/note.model");
 const cors = require("cors");
-const mongoose = require("mongoose");
 const app = express();
 const connectDB = require("./config/configDB");
 const jwt = require("jsonwebtoken");
-const { authenticationToken } = require("./utilities");
+const { authenticateToken } = require("./utilities");
 
 require("dotenv").config();
 connectDB();
@@ -99,6 +99,158 @@ app.post("/login", async (req, res) => {
       .status(400)
       .json({ error: true, message: "Invalid credentials" });
   }
+});
+
+// add-note api
+
+app.post("/add-note", authenticateToken, async (req, res) => {
+  const { title, content, tags } = req.body;
+  const { user } = req.user;
+  if (!title) {
+    return res.status(400).json({ error: true, message: "Title is required" });
+  }
+
+  if (!content) {
+    return res
+      .status(400)
+      .json({ error: true, message: "Content is required" });
+  }
+
+  try {
+    const note = new Note({
+      title,
+      content,
+      tags: tags || [],
+      userId: user._id,
+    });
+
+    await note.save();
+    return res.json({ error: false, note, message: "Note added successfully" });
+  } catch (error) {
+    return res
+      .status(500)
+      .json({ error: true, message: "Internal server error" });
+  }
+});
+
+app.put("/edit-note", authenticateToken, async (req, res) => {
+  const noteId = req.body.noteId;
+  const { title, content, tags, isPinned } = req.body;
+  const { user } = req.user;
+  if (!title && !content && !tags) {
+    return res
+      .status(400)
+      .json({ error: true, message: "No changes Provided" });
+  }
+  try {
+    const note = await Note.findOne({ _id: noteId, userId: user._id });
+    if (!note) {
+      return res.status(404).json({ error: true, message: "Note not found" });
+    }
+
+    if (title) note.title = title;
+    if (content) note.content = content;
+    if (tags) note.tags = tags;
+    if (isPinned !== undefined) note.isPinned = isPinned;
+
+    await note.save();
+    return res.json({
+      error: false,
+      note,
+      message: "Note updated successfully",
+    });
+  } catch (error) {
+    return res
+      .status(500)
+      .json({ error: true, message: "Internal server error" });
+  }
+});
+
+// get-all-notes api
+app.get("/get-all-notes", authenticateToken, async (req, res) => {
+  const { user } = req.user;
+  try {
+    const notes = await Note.find({ userId: user._id }).sort({ isPinned: -1 });
+    return res.json({
+      error: false,
+      notes,
+      message: "Notes fetched successfully",
+    });
+  } catch (error) {
+    return res
+      .status(500)
+      .json({ error: true, message: "Internal server error" });
+  }
+});
+
+// delete-note api
+app.delete("/delete-note/:noteId", authenticateToken, async (req, res) => {
+  const noteId = req.params.noteId;
+  const { user } = req.user;
+  try {
+    const note = await Note.findOne({ _id: noteId, userId: user._id });
+    if (!note) {
+      return res.status(404).json({ error: true, message: "Note not found" });
+    }
+
+    await Note.deleteOne({ _id: noteId, userId: user._id });
+    return res.json({ error: false, message: "Note deleted successfully" });
+  } catch (error) {
+    return res
+      .status(500)
+      .json({ error: true, message: "Internal server error" });
+  }
+});
+
+// upate isPinned
+app.put(
+  "/update-note-isPinned/:noteId",
+  authenticateToken,
+  async (req, res) => {
+    const noteId = req.body.noteId;
+    const { isPinned } = req.body;
+    const { user } = req.user;
+
+    try {
+      const note = await Note.findOne({ _id: noteId, userId: user._id });
+      if (!note) {
+        return res.status(404).json({ error: true, message: "Note not found" });
+      }
+      note.isPinned = isPinned;
+
+      await note.save();
+      return res.json({
+        error: false,
+        note,
+        message: "Note updated successfully",
+      });
+    } catch (error) {
+      return res
+        .status(500)
+        .json({ error: true, message: "Internal server error" });
+    }
+  },
+);
+
+// get-user api
+
+app.get("/get-user", async (req, res) => {
+  const { user } = req.user;
+  const isUser = await User.findOne({ _id: user._id });
+  if (!isUser) {
+    return res.status(400).json({ error: true, message: "User not found" });
+  }
+
+  return res.json({
+    error: false,
+    user: {
+      fullName: isUser.fullName,
+      email: isUser.email,
+      _id: isUser._id,
+      createdOn: isUser.createdOn,
+    },
+    message: "User fetched",
+  });
 });
 
 app.listen(8000);
