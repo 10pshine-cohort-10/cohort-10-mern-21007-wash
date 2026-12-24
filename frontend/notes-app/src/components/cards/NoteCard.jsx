@@ -25,7 +25,8 @@ const NoteCard = ({
       </div>
 
       <p className="text-xs text-slate-600 mt-2">{content?.slice(0, 60)}</p>
-      <div className="flex items-center justify-between  mt-2">
+
+      <div className="flex items-center justify-between mt-2">
         <div className="text-xs text-slate-500">{tags}</div>
         <div className="flex items-center gap-2">
           <MdCreate
