@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import NavBar from "../components/NavBar";
-import { Link } from "react-router-dom";
+import axiosInstance from "../utils/axiosInstance";
+import { Link, useNavigate } from "react-router-dom";
 import PasswordInput from "../components/PasswordInput";
 import { validateEmail } from "../utils/helper";
 
@@ -9,20 +10,43 @@ const LogIn = () => {
   const [password, setPassword] = useState("");
   const [error, setError] = useState(null);
 
+  const navigate = useNavigate();
+
   const handleLogin = async (e) => {
     e.preventDefault();
-    if(!validateEmail(email)) { 
+    if (!validateEmail(email)) {
       setError("Please Enter a valid Email Address");
       return;
     }
 
-    if(!password) {
+    if (!password) {
       setError("Please enter the password");
       return;
     }
 
     setError("");
-  }
+
+    try {
+      const response = await axiosInstance.post("/login", {
+        email,
+        password,
+      });
+      if (response.data && response.data.accessToken) {
+        localStorage.setItem("token", response.data.accessToken);
+        navigate("/dashboard");
+      }
+    } catch (error) {
+      if (
+        error.response &&
+        error.response.data &&
+        error.response.data.message
+      ) {
+        setError(error.response.data.message);
+      } else {
+        setError("An error occurred. Please try again.");
+      }
+    }
+  };
   return (
     <>
       <NavBar />
@@ -37,9 +61,9 @@ const LogIn = () => {
               placeholder="Email"
               className="input-box"
             />
-            <PasswordInput 
-             value={password}
-             onChange={(e) => setPassword(e.target.value)}
+            <PasswordInput
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
             />
 
             {error && <p className="text-red-500 text-xs pb-1">{error}</p>}

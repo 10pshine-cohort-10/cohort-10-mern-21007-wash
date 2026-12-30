@@ -234,7 +234,7 @@ app.put(
 
 // get-user api
 
-app.get("/get-user", async (req, res) => {
+app.get("/get-user", authenticateToken, async (req, res) => {
   const { user } = req.user;
   const isUser = await User.findOne({ _id: user._id });
   if (!isUser) {
