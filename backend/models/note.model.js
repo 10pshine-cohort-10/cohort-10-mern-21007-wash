@@ -5,26 +5,28 @@ const noteSchema = new Schema({
   title: {
     type: String,
     required: true,
+    trim: true,
   },
   content: {
     type: String,
     required: true,
   },
   tags: {
-    type: String,
-    required: false,
+    type: [String],
+    default: [],
   },
   isPinned: {
     type: Boolean,
     default: false,
   },
   userId: {
-    type: String,
+    type: Schema.Types.ObjectId,
+    ref: "User",
     required: true,
   },
   createdOn: {
     type: Date,
-    default: new Date().getTime(),
+    default: Date.now,
   },
 });
 
