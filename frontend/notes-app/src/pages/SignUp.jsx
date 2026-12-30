@@ -4,6 +4,7 @@ import NavBar from "../components/NavBar";
 import PasswordInput from "../components/PasswordInput";
 import axiosInstance from "../utils/axiosInstance";
 import { validateEmail } from "../utils/helper";
+import axiosInstance from "../utils/axiosInstance";
 
 const SignUp = () => {
   const [name, setName] = useState("");
